@@ -2,13 +2,21 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>Blok Dünya Oyna</title>
     <meta name="description" content="Blok Dünya, Online Modu, Okul Macerası, Bedrock Kutu ve Hello Neighbor oyunlarını tarayıcınızdan anında oynayın.">
     
     <!-- SİTE LOGOSU (FAVICON) -->
     <link rel="icon" type="image/png" href="App.PNG">
     <link rel="apple-touch-icon" href="App.PNG">
+
+    <!-- PWA / TAM EKRAN UYGULAMA AYARLARI -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4A7C59">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Blok Dünya Oyna">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -86,7 +94,6 @@
             display: flex; flex-direction: column; align-items: center;
         }
 
-        /* LOGO GÖRSELİ STİLİ */
         .site-logo {
             width: 110px; height: 110px; border-radius: 24px; object-fit: cover;
             margin-bottom: var(--space-3); box-shadow: var(--shadow-md);
@@ -164,7 +171,6 @@
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
         .reveal.active { opacity: 1; transform: translateY(0); }
 
-        /* HELLO NEIGHBOR UYARI MODALI (PENCERE) */
         #modal-hn {
             display: none; position: fixed; inset: 0; z-index: 10000;
             background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
@@ -392,7 +398,6 @@
             document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
         });
 
-        // Şifreli Oyun Girişi (Bedrock Kutu)
         function gizliOyun(e) {
             e.preventDefault();
             const sifre = prompt("🔒 Bu oyun özeldir.\nLütfen yayıncı şifresini girin:");
@@ -409,7 +414,6 @@
                 .catch(() => alert('Sunucuya bağlanılamadı.'));
         }
 
-        // Uyarı Ekranlı Oyun (Hello Neighbor)
         function helloNeighborUyari(e) {
             e.preventDefault();
             document.getElementById('modal-hn').style.display = 'flex';
