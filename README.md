@@ -1,78 +1,15 @@
-# 🌍 Blok Dünya Oyna
+<div align="center"> <img src="https://capsule-render.vercel.app/api?type=waving&color=4A7C59&height=220&section=header&text=Blok%20D%C3%BCnya%20Oyna&fontSize=56&fontColor=ffffff&animation=fadeIn&fontAlignY=38&desc=Taray%C4%B1c%C4%B1da%20oynanan%203D%20blok%20oyunlar%C4%B1&descSize=18&descAlignY=60" alt="Blok Dünya Oyna" width="100%"> <h3>İndirme yok, kurulum yok — tıkla ve oyna!</h3> 
 
-Modern, şık ve tamamen tarayıcı tabanlı 3D blok (voxel) oyunları koleksiyonu. İndirme gerektirmeden, anında oynanabilir!
+<a href="https://blok-dunya-oyna.onrender.com/"><img src="https://img.shields.io/badge/HEMEN_OYNA-blok--dunya--oyna.onrender.com-4A7C59?style=for-the-badge" alt="Hemen Oyna"></a>
 
-🚀 **Hemen Oynamak İçin:** [blok-dunya-oyna.onrender.com](https://blok-dunya-oyna.onrender.com/)
+<br> <img src="https://img.shields.io/badge/Taray%C4%B1c%C4%B1da-oynan%C4%B1r-4A7C59" alt="Tarayıcıda oynanır"> <img src="https://img.shields.io/badge/Online-4_ki%C5%9Fi-2E86C1" alt="Online 4 kişi"> <img src="https://img.shields.io/badge/Node.js-%E2%89%A518-3C873A?logo=node.js&logoColor=white" alt="Node.js 18+"> </div> 🎮 Oyunlar <table> <tr> <td align="center" width="50%" valign="top"> <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya.html"><img src="blokdunya.jpg" alt="Blok Dünya" width="100%"></a> <h3>🧱 Blok Dünya</h3> <p>Bloklar dünyasında keşfe çık, hayatta kal ve kendi sınırlarını aş.</p> <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya.html"><b>▶ Oyna</b></a> </td> <td align="center" width="50%" valign="top"> <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya_online.html"><img src="blokdunyamodayiharitasi.jpg" alt="Blok Dünya: Online" width="100%"></a> <h3>🌐 Blok Dünya: Online</h3> <p>Arkadaşlarınla veya dünyanın dört bir yanından oyuncularla aynı haritada oyna.</p> <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya_online.html"><b>▶ Oyna</b></a> </td> </tr> <tr> <td align="center" width="50%" valign="top"> <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya-okul.html"><img src="blokdunya-okul.jpg" alt="Blok Dünya: Okul" width="100%"></a> <h3>🏫 Blok Dünya: Okul</h3> <p>Okul temalı yeni maceraya atıl, keşfet ve kendi dünyanı inşa et.</p> <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya-okul.html"><b>▶ Oyna</b></a> </td> <td align="center" width="50%" valign="top"> <a href="https://blok-dunya-oyna.onrender.com/"><img src="hello-neighbor.jpg" alt="Hello Neighbor" width="100%"></a> <h3>👋 Hello Neighbor</h3> <p>Gizemli komşunun evine sız, sırları ortaya çıkar ve hayatta kal.</p> <a href="https://blok-dunya-oyna.onrender.com/"><b>▶ Oyna</b></a><br> <sub>⚠️ 3D model dosyaları ayrı indirilir → <a href="https://github.com/HereHacksYT/Blok-Dunya-Oyna/releases/tag/Update4">Releases</a></sub> </td> </tr> </table> ✨ Özellikler <table> <tr> <td align="center" width="25%">🌓<br><b>Aydınlık / Karanlık</b><br><sub>Tema seçimin hatırlanır</sub></td> <td align="center" width="25%">🎬<br><b>Sinematik açılış</b><br><sub>Temana göre video</sub></td> <td align="center" width="25%">🌐<br><b>Online mod</b><br><sub>4 kişilik odalar</sub></td> <td align="center" width="25%">📱<br><b>Mobil uyumlu menü</b><br><sub>Ekrana uyum sağlar</sub></td> </tr> </table> 🚀 Kendi Bilgisayarında Çalıştır git clone https://github.com/HereHacksYT/Blok-Dunya-Oyna.git cd Blok-Dunya-Oyna npm install npm start 
 
----
+Sonra tarayıcıda http://localhost:3000 adresini aç. (Node.js 18 veya üzeri gerekir.)
 
-## 🎮 Oyunlar
+<div align="center"> 
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya.html">
-        <img src="blokdunya.jpg" alt="Blok Dünya" width="100%" style="border-radius: 12px;">
-        <br><b>🧱 Blok Dünya</b>
-      </a>
-      <p>Sonsuz bir küp dünyası. Kaynakları topla, hayatta kal veya yaratıcı modda sınırsız inşa et.</p>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya_online.html">
-        <img src="blokdunyamodayiharitasi.jpg" alt="Blok Dünya Online" width="100%" style="border-radius: 12px;">
-        <br><b>🌐 Blok Dünya: Online</b>
-      </a>
-      <p>Arkadaşlarınla veya dünyanın dört bir yanından oyuncularla aynı haritada oyna. (WebSocket destekli 4 kişilik çok oyunculu mod).</p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://blok-dunya-oyna.onrender.com/oyna.html?g=blokdunya-okul.html">
-        <img src="blokdunya-okul.jpg" alt="Blok Dünya Okul" width="100%" style="border-radius: 12px;">
-        <br><b>🏫 Blok Dünya: Okul</b>
-      </a>
-      <p>Okul temalı yeni maceraya atıl, keşfet ve kendi dünyanı inşa et.</p>
-    </td>
-    <td align="center" width="50%">
-      <a href="https://blok-dunya-oyna.onrender.com/">
-        <img src="bedrock-kutu.jpg" alt="Bedrock Kutu" width="100%" style="border-radius: 12px;">
-        <br><b>🔒 Bedrock Kutu</b>
-      </a>
-      <p>Yayıncıya özel, şifre korumalı gizli mod. YouTube canlı sohbetinden gelen komutlarla yayıncıya meydan okuyun!</p>
-    </td>
-  </tr>
-  <tr>
-    <td align="center" width="50%">
-      <a href="https://blok-dunya-oyna.onrender.com/">
-        <img src="hello-neighbor.jpg" alt="Hello Neighbor" width="100%" style="border-radius: 12px;">
-        <br><b>👋 Hello Neighbor</b>
-      </a>
-      <p>Gizemli komşunun evine sızın. <i>(Not: 3D dosyaları boyutundan dolayı GitHub Releases üzerinden yüklenmektedir.)</i></p>
-    </td>
-    <td align="center" width="50%"></td>
-  </tr>
-</table>
+<a href="https://youtube.com/@osmanburda"><img src="https://img.shields.io/badge/YouTube-OsmanBurda-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube: OsmanBurda"></a>
 
-## ✨ Özellikler
+<sub>© 2026 Blok Dünya Oyna. Tüm hakları saklıdır.</sub>
 
-*   🌓 **Aydınlık / Karanlık Mod:** Seçimlerinizi `localStorage` ile kaydeder, göz yormayan renk paletleri sunar.
-*   🎬 **Sinematik Açılış (Splash Screen):** Temanıza göre (aydınlık/karanlık) açılış videoları oynatılır.
-*   📺 **YouTube Canlı Sohbet Entegrasyonu:** Bedrock Kutu oyununda, YouTube API ve SSE (Server-Sent Events) kullanılarak canlı sohbet komutları doğrudan oyuna aktarılır.
-*   🛡️ **Güvenli ve Şifreli Oyun:** Bedrock Kutu moduna sadece yetkili kişiler (sunucu şifresiyle) erişebilir.
-*   📱 **Tam Mobil Uyumluluk:** Safari ve Chrome başta olmak üzere mobil cihazlarda (iOS/Android) çift tıklama yakınlaştırma sorunları özel olarak engellenmiştir.
-*   🎨 **Premium Tasarım (WYUW):** *Web Yapıcı Ultimate Warning* standartlarında; doğal renk tonları, pürüzsüz animasyonlar (cubic-bezier) ve erişilebilirlik (a11y) odaklı arayüz.
-
-## 🛠️ Kurulum ve Çalıştırma (Geliştiriciler İçin)
-
-Projeyi kendi bilgisayarınızda çalıştırmak için Node.js yüklü olmalıdır.
-
-```bash
-# Depoyu klonlayın
-git clone https://github.com/HereHacksYT/Blok-Dunya-Oyna.git
-cd Blok-Dunya-Oyna
-
-# Bağımlılıkları yükleyin
-npm install
-
-# Sunucuyu başlatın
-node server.js
+<img src="https://capsule-render.vercel.app/api?type=waving&color=4A7C59&height=120&section=footer" alt="" width="100%"> </div>
