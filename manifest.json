@@ -1,0 +1,21 @@
+{
+  "name": "Blok Dünya Oyna",
+  "short_name": "Blok Dünya",
+  "description": "Tarayıcıda oynanan 3D blok oyunları",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#F4F1EA",
+  "theme_color": "#4A7C59",
+  "icons": [
+    {
+      "src": "App.PNG",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "App.PNG",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
