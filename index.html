@@ -6,6 +6,10 @@
     <title>Blok Dünya Oyna</title>
     <meta name="description" content="Blok Dünya, Online Modu, Okul Macerası, Bedrock Kutu ve Hello Neighbor oyunlarını tarayıcınızdan anında oynayın.">
     
+    <!-- SİTE LOGOSU (FAVICON) -->
+    <link rel="icon" type="image/png" href="App.PNG">
+    <link rel="apple-touch-icon" href="App.PNG">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
@@ -79,7 +83,17 @@
         header {
             padding: var(--space-6) var(--space-3) var(--space-5);
             text-align: center; max-width: 800px; margin: 0 auto; position: relative; width: 100%;
+            display: flex; flex-direction: column; align-items: center;
         }
+
+        /* LOGO GÖRSELİ STİLİ */
+        .site-logo {
+            width: 110px; height: 110px; border-radius: 24px; object-fit: cover;
+            margin-bottom: var(--space-3); box-shadow: var(--shadow-md);
+            border: 2px solid var(--border-color);
+            transition: transform 0.4s var(--ease-out);
+        }
+        .site-logo:hover { transform: scale(1.05) rotate(-2deg); }
 
         #theme-toggle {
             position: absolute; top: var(--space-3); right: var(--space-3);
@@ -150,7 +164,7 @@
         .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out); }
         .reveal.active { opacity: 1; transform: translateY(0); }
 
-        /* YENİ: HELLO NEIGHBOR UYARI MODALI (PENCERE) */
+        /* HELLO NEIGHBOR UYARI MODALI (PENCERE) */
         #modal-hn {
             display: none; position: fixed; inset: 0; z-index: 10000;
             background: rgba(0,0,0,0.75); backdrop-filter: blur(8px);
@@ -202,6 +216,9 @@
             <svg id="icon-sun" viewBox="0 0 24 24" style="display:none"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
             <svg id="icon-moon" viewBox="0 0 24 24" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
         </button>
+
+        <!-- LOGO BURADA -->
+        <img src="App.PNG" alt="Blok Dünya Logo" class="site-logo">
 
         <h1>Blok Dünya Oyna</h1>
         <p>Kendi dünyanı inşa et, keşfet ve maceraya atıl. Oynamak istediğin modu seç.</p>
