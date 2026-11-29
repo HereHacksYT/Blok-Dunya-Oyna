@@ -73,6 +73,27 @@ async function chatLoop() {
 // Sunucu başlarken YouTube döngüsünü başlat
 setTimeout(chatLoop, 2000);
 
+// --- HELLO NEIGHBOR: 3D MODELLER (GitHub Releases -> aynı adres) ---
+const GLB_BASE = process.env.GLB_BASE || 'https://github.com/HereHacksYT/Blok-Dunya-Oyna/releases/download/Update4/';
+const GLB_NAMES = new Set(['house_hello_neighbor_act1.glb', 'hello_neighbor_mr._peterson_hn_release.glb']);
+const glbCache = new Map(), glbBusy = new Map();
+function glbLoad(name) {
+  if (glbCache.has(name)) return Promise.resolve(glbCache.get(name));
+  if (!glbBusy.has(name)) {
+    glbBusy.set(name, fetch(GLB_BASE + name, { redirect: 'follow' })
+      .then(r => { if (!r.ok) throw new Error('GitHub ' + r.status); return r.arrayBuffer(); })
+      .then(ab => {
+        const b = Buffer.from(ab);
+        if (b.length < 1024 || b.readUInt32LE(0) !== 0x46546C67) throw new Error('GLB değil');
+        glbCache.set(name, b); console.log('GLB hazır:', name, (b.length / 1048576).toFixed(1) + ' MB'); return b;
+      })
+      .finally(() => glbBusy.delete(name)));
+  }
+  return glbBusy.get(name);
+}
+// Sunucu açılınca modelleri önceden çek (ilk oyuncu beklemesin)
+setTimeout(() => GLB_NAMES.forEach(n => glbLoad(n).catch(e => console.log('GLB ön yükleme hatası:', n, e.message))), 3000);
+
 // --- BLOK DÜNYA ONLINE (WebSocket) ---
 const wss = new WebSocketServer({ noServer: true }), rooms = new Map();
 let nid = 1;
@@ -152,6 +173,19 @@ const srv = http.createServer((req, res) => {
   if (req.url.startsWith('/saglik')) return res.end('ok');
   let reqUrl = req.url.split('?')[0];
   let filePath = path.join(__dirname, reqUrl === '/' ? 'index.html' : reqUrl);
+  
+  // Güvenlik: proje klasörünün dışındaki dosyalar (../) okunamasın
+  if (filePath !== __dirname && !filePath.startsWith(__dirname + path.sep)) { res.writeHead(403); return res.end('403'); }
+
+  // 4b. Hello Neighbor modelleri: depoda yoksa GitHub Releases'tan getirilir
+  const glbName = path.basename(reqUrl);
+  if (GLB_NAMES.has(glbName) && (reqUrl === '/' + glbName || reqUrl === '/models/' + glbName) && !fs.existsSync(filePath)) {
+    glbLoad(glbName).then(buf => {
+      res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=86400' });
+      res.end(req.method === 'HEAD' ? undefined : buf);
+    }).catch(e => { console.log('GLB hatası:', glbName, e.message); res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Model GitHub\'dan alınamadı'); });
+    return;
+  }
   
   const extname = String(path.extname(filePath)).toLowerCase();
   const mimeTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4' };
