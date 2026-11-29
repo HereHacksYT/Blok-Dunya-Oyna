@@ -111,7 +111,6 @@ dialog[open]{animation:drop .25s steps(4)}
 .box p{color:var(--muted);font-size:.95rem}
 .box strong{color:var(--text)}
 .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
-.link{align-self:flex-start;padding:8px 0;background:none;border:0;color:var(--muted);font:700 .9rem var(--f);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 input{width:100%;min-height:48px;padding:8px 14px;background:var(--field);color:var(--text);border:3px solid var(--ink);border-radius:8px;font:500 1rem var(--f)}
 input::placeholder{color:var(--muted);opacity:.8}
 .box .err{color:var(--err);font-weight:700}
@@ -126,7 +125,6 @@ input::placeholder{color:var(--muted);opacity:.8}
 <svg hidden>
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 10V7a4 4 0 018 0v3h-2.5V7a1.5 1.5 0 00-3 0v3z"/><rect x="5" y="10" width="14" height="11" rx="1"/></symbol>
-  <symbol id="i-dl" viewBox="0 0 24 24"><path d="M11 3h2v9h3l-4 5-4-5h3zM5 19h14v2H5z"/></symbol>
 </svg>
 
 <div id="splash">
@@ -194,8 +192,8 @@ input::placeholder{color:var(--muted);opacity:.8}
       </div>
     </a>
 
-    <!-- 5. Oyun: HELLO NEIGHBOR (Uyarı Ekranlı) -->
-    <a href="#" onclick="helloNeighborUyari(event)" class="card o" style="--i:4">
+    <!-- 5. Oyun: HELLO NEIGHBOR (Doğrudan Oyuna Yönlendirir) -->
+    <a href="oyna.html?g=hello-neighbor-blokdunya.html" class="card o" style="--i:4">
       <div class="thumb"><img src="hello-neighbor.jpg" alt="Hello Neighbor Önizleme" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='blokdunya.jpg'"></div>
       <div class="txt">
         <h2>Hello Neighbor</h2>
@@ -231,20 +229,6 @@ input::placeholder{color:var(--muted);opacity:.8}
       <button class="btn alt" type="button" data-close>Vazgeç</button>
     </div>
   </form>
-</dialog>
-
-<!-- HELLO NEIGHBOR UYARI PENCERESİ -->
-<dialog id="dlg-hn" aria-labelledby="hn-t">
-  <div class="box o">
-    <h2 id="hn-t">Hello Neighbor</h2>
-    <p>Bu oyunun çalışabilmesi için <strong>.glb</strong> (3D model) dosyalarına ihtiyacı var.</p>
-    <p>Dosyalar 25 MB’tan büyük olduğu için ana depoya yüklenememiştir. Lütfen aşağıdaki butonu kullanarak dosyaları indirin.</p>
-    <div class="row">
-      <a class="btn" href="https://github.com/HereHacksYT/Blok-Dunya-Oyna/releases/tag/Update4" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-dl"/></svg>Dosyaları İndir</a>
-      <a class="btn alt" href="oyna.html?g=hello-neighbor-blokdunya.html">İndirdim, Oyuna Gir</a>
-    </div>
-    <button class="link" type="button" data-close>Kapat</button>
-  </div>
 </dialog>
 
 <script>
@@ -284,10 +268,6 @@ function gizliOyun(e) {
   e.preventDefault();
   $('#auth-err').hidden = true; $('#pw').value = '';
   $('#dlg-auth').showModal();
-}
-function helloNeighborUyari(e) {
-  e.preventDefault();
-  $('#dlg-hn').showModal();
 }
 $('#auth-form').addEventListener('submit', async e => {
   e.preventDefault();
