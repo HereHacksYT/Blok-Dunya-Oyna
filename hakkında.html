@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Hakkında · Blok Dünya Oyna</title>
+<meta name="description" content="Blok Dünya Oyna nedir, kim yapıyor? Yasal bilgiler ve gizlilik.">
+
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#8FD0F7">
+<meta name="color-scheme" content="light dark">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
+
+<script>
+/* Temayı sayfa çizilmeden uygula (yanıp sönmesin). index.html ile aynı anahtar ve aynı varsayılan. */
+(function () {
+  var t; try { t = localStorage.getItem('theme'); } catch (e) {}
+  var varsayilan = 'auto'; /* index.html içindeki VARSAYILAN_TEMA ile aynı olmalı */
+  if (t !== 'light' && t !== 'dark') {
+    t = varsayilan === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : varsayilan;
+  }
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#121B3D' : '#8FD0F7';
+})();
+</script>
+
+<style>
+/* Palet: çimen, gökyüzü, toprak, taş, kızıl, güneş. Neon yok, düz renk + kalın kenar */
+:root{
+  color-scheme:light;
+  --f:'Rubik','Trebuchet MS',system-ui,sans-serif;
+  --grass-l:#8BD450;--grass:#5DAE3F;--grass-d:#4A7C59;
+  --blue:#4BA3E3;--blue-d:#2E86C1;
+  --dirt:#9A5F2E;--stone:#3A3858;--bedrock:#1C1B2E;
+  --red:#E4572E;--red-d:#B8391A;--sun:#F5A524;--sun-d:#C77A0A;
+  --accent:#FFD23F;--accent-hi:#FFE680;
+  --sky:#8FD0F7;--cloud:#fff;--paper:#fff;--field:#EAF6FD;
+  --ink:#1B1F2A;--text:#1B1F2A;--muted:#33405A;--err:#B8391A;--focus:#1B1F2A;
+  --speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='%23000' fill-opacity='.18'%3E%3Cpath d='M8 10h8v8H8zM40 4h8v8h-8zM28 36h8v8h-8zM52 48h8v8h-8zM4 50h8v8H4z'/%3E%3C/svg%3E");
+}
+[data-theme=dark]{color-scheme:dark;--sky:#121B3D;--cloud:#2A3875;--paper:#1F2B5C;--field:#121B3D;--ink:#070B1E;--text:#F4F7FF;--muted:#B4C0EA;--err:#FF8A6B;--focus:#FFD23F;--dirt:#5E3A1E}
+
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--sky);color:var(--text);font:500 1rem/1.5 var(--f);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:4px solid var(--focus);outline-offset:3px}
+.ic{width:20px;height:20px;fill:currentColor;flex:none}
+.ic.s{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:square}
+
+/* Açılış videosu */
+#splash{position:fixed;inset:0;z-index:9999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .5s,visibility .5s}
+#splash.hidden{opacity:0;visibility:hidden;pointer-events:none}
+#splash video{width:100%;height:100%;object-fit:contain;background:#000}
+#skip{position:absolute;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom))}
+
+/* Butonlar */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;background:var(--accent);color:#1B1F2A;border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px;font:700 1rem/1.1 var(--f);text-decoration:none;cursor:pointer}
+@media(hover:hover){.btn:hover,.card:hover .btn{background:var(--accent-hi)}}
+.btn:active{transform:translateY(3px)}
+.btn.alt{background:var(--paper);color:var(--text)}
+@media(hover:hover){.btn.alt:hover{background:var(--field)}}
+.btn:disabled{opacity:.6;cursor:wait}
+
+/* Gökyüzü / başlık */
+.sky{position:relative;overflow:hidden}
+.cloud{position:absolute;width:150px;height:50px;background:var(--cloud);clip-path:polygon(0 100%,0 55%,14% 55%,14% 28%,34% 28%,34% 0,66% 0,66% 28%,86% 28%,86% 55%,100% 55%,100% 100%)}
+.c1{top:96px;left:5%}.c2{top:170px;right:8%;width:100px;height:34px}
+.wrap{position:relative;max-width:1100px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 40px max(20px,env(safe-area-inset-left))}
+.theme{display:grid;place-items:center;width:56px;height:56px;margin-left:auto;background:var(--accent);color:#1B1F2A;border:4px solid var(--ink);border-bottom-width:8px;border-radius:10px;cursor:pointer}
+.theme:active{transform:translateY(3px)}
+.theme .ic{width:28px;height:28px}
+[data-theme=dark] .i-moon,:root:not([data-theme=dark]) .i-sun{display:none}
+.brand{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:8px}
+.logo{width:88px;height:88px;object-fit:cover;background:var(--grass);border:4px solid var(--ink);border-bottom-width:8px;border-radius:10px}
+h1{font-weight:800;font-size:clamp(2.4rem,7vw,4.5rem);line-height:1;letter-spacing:-.025em}
+.brand p{margin-top:12px;max-width:34ch;color:var(--muted);font-size:1.1rem}
+
+/* Oyun kartları */
+main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:0 max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.wide{grid-column:span 2}
+.g{--c:var(--grass);--cd:var(--grass-d)}.b{--c:var(--blue);--cd:var(--blue-d)}
+.k{--c:var(--stone);--cd:var(--bedrock)}.r{--c:var(--red);--cd:var(--red-d)}.o{--c:var(--sun);--cd:var(--sun-d)}
+.card{display:flex;flex-direction:column;background:var(--paper);color:var(--text);text-decoration:none;border:4px solid var(--ink);border-bottom:10px solid var(--cd);border-radius:10px;overflow:hidden;transition:transform .1s steps(2)}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}.card:active{transform:translateY(2px)}
+.thumb{position:relative;flex:1 0 auto;aspect-ratio:16/9;background:var(--c) var(--speck);border-bottom:4px solid var(--ink)}
+.wide .thumb{aspect-ratio:21/9}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.txt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:20px}
+.card h2{display:flex;align-items:center;gap:8px;font-size:1.4rem;font-weight:800;line-height:1.15}
+.card h2 .ic{width:22px;height:22px}
+.wide h2{font-size:1.8rem}
+.card p{color:var(--muted);font-size:.95rem;margin-bottom:8px}
+.go .card{animation:drop .45s steps(5) backwards;animation-delay:calc(var(--i)*80ms)}
+@keyframes drop{from{opacity:0;transform:translateY(-28px)}}
+
+/* Alt bölüm: çimen, toprak, bedrock katmanları */
+footer{margin-top:56px;background:var(--dirt) var(--speck);color:#FFF6E0;font-size:.9rem}
+footer::before{content:"";display:block;height:24px;background:linear-gradient(var(--grass-l) 50%,var(--grass) 50%)}
+footer::after{content:"";display:block;height:calc(24px + env(safe-area-inset-bottom));background:var(--stone) var(--speck)}
+.foot{max-width:1100px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right)) 28px max(20px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.credit a{color:inherit;font-weight:700;text-underline-offset:3px}
+@media(hover:hover){.credit a:hover{color:var(--accent)}}
+.gh{margin-left:auto;display:grid;place-items:center;width:52px;height:52px;background:var(--paper);color:var(--text);border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px}
+.gh .ic{width:26px;height:26px}
+
+/* Pencereler */
+dialog{width:min(480px,calc(100% - 32px));max-height:calc(100dvh - 32px);padding:0;border:0;background:none;color:var(--text);overflow:auto}
+dialog::backdrop{background:rgba(7,11,30,.72)}
+dialog[open]{animation:drop .25s steps(4)}
+.box{display:flex;flex-direction:column;gap:12px;padding:24px;background:var(--paper);border:4px solid var(--ink);border-bottom:10px solid var(--cd);border-radius:10px}
+.box h2{font-size:1.5rem;font-weight:800;line-height:1.15}
+.box p{color:var(--muted);font-size:.95rem}
+.box strong{color:var(--text)}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+input{width:100%;min-height:48px;padding:8px 14px;background:var(--field);color:var(--text);border:3px solid var(--ink);border-radius:8px;font:500 1rem var(--f)}
+input::placeholder{color:var(--muted);opacity:.8}
+.box .err{color:var(--err);font-weight:700}
+
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.grid{grid-template-columns:1fr}.wide{grid-column:auto}.wide .thumb{aspect-ratio:16/9}.wide h2{font-size:1.4rem}}
+@media(prefers-reduced-motion:reduce){*,::before,::after{animation:none!important;transition:none!important}#splash{display:none}}
+
+
+/* Hakkında sayfası */
+.back{margin-top:20px}
+.about{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.span2{grid-column:span 2}.full{grid-column:1/-1}
+.box h2{display:flex;align-items:center;gap:10px}
+.box h2 .ic{width:26px;height:26px}
+.box ul{display:flex;flex-direction:column;gap:10px;padding-left:1.2em}
+.box li{color:var(--muted);font-size:.95rem}
+.box a:not(.btn){color:var(--text);font-weight:700;text-underline-offset:3px}
+.links{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+@media(max-width:900px){.about{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.about{grid-template-columns:1fr}.span2,.full{grid-column:auto}}
+</style>
+</head>
+<body>
+
+<svg hidden>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H8.8l4.6-4.6L12 5l-7 7 7 7 1.4-1.4L8.8 13H20z"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 10V7a4 4 0 018 0v3h-2.5V7a1.5 1.5 0 00-3 0v3z"/><rect x="5" y="10" width="14" height="11" rx="1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="8" cy="8" r="3.5"/><rect x="2" y="13.5" width="12" height="7" rx="1"/><circle cx="17" cy="9" r="2.8"/><rect x="14.8" y="13.5" width="7.7" height="7" rx="1"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M11 18.5h2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 016-6h4a6 6 0 016 6v1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5-3.4 9-8 10.5-4.6-1.5-8-5.5-8-10.5v-6z"/></symbol>
+  <symbol id="i-gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
+
+<header class="sky">
+  <i class="cloud c1"></i><i class="cloud c2"></i>
+  <div class="wrap">
+    <button id="theme-toggle" class="theme" aria-label="Temayı değiştir">
+      <svg class="ic s i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v3M12 20v3M1 12h3M20 12h3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
+      <svg class="ic s i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
+    </button>
+    <div class="brand">
+      <img class="logo" src="icon-192.png" width="88" height="88" alt="Blok Dünya Logo">
+      <div>
+        <h1>Hakkında</h1>
+        <p>Blok Dünya Oyna'yı yakından tanı.</p>
+      </div>
+    </div>
+    <a class="btn back" href="index.html"><svg class="ic"><use href="#i-back"/></svg>Oyunlara Dön</a>
+  </div>
+</header>
+
+<main>
+  <section class="about">
+
+    <article class="box g span2">
+      <h2>Blok Dünya Oyna nedir?</h2>
+      <p>Blok Dünya Oyna, tarayıcından doğrudan oynayabileceğin 3D blok oyunlarının bir araya geldiği bir sitedir. Bir şey indirmene gerek yok: oyunu seç, <strong>Oyna</strong>'ya bas ve maceraya başla.</p>
+      <p>Bloklar dünyasında keşfe çıkabilir, hayatta kalmaya çalışabilir ya da kendi dünyanı inşa edebilirsin.</p>
+    </article>
+
+    <article class="box b">
+      <h2><svg class="ic"><use href="#i-users"/></svg>Online mod</h2>
+      <p>Arkadaşlarınla veya dünyanın dört bir yanından oyuncularla aynı haritada oyna. Odalar en fazla 4 oyuncuyu alır.</p>
+    </article>
+
+    <article class="box o">
+      <h2><svg class="ic s"><use href="#i-phone"/></svg>Uygulama gibi kullan</h2>
+      <p>Tarayıcının menüsünden <strong>Ana ekrana ekle</strong>'yi seçerek siteyi telefonuna uygulama gibi ekleyebilirsin.</p>
+    </article>
+
+    <article class="box r span2">
+      <h2><svg class="ic s"><use href="#i-user"/></svg>Yapımcı</h2>
+      <p>Site sahibi <strong>OsmanBurda</strong>'dır. Kanalına ve projenin GitHub sayfasına aşağıdaki düğmelerden ulaşabilirsin.</p>
+      <div class="links">
+        <a class="btn" href="https://youtube.com/@osmanburda" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-play"/></svg>YouTube</a>
+        <a class="btn alt" href="https://github.com/HereHacksYT/Blok-Dunya-Oyna/tree/main" target="_blank" rel="noopener noreferrer"><svg class="ic"><use href="#i-gh"/></svg>GitHub</a>
+      </div>
+    </article>
+
+    <article class="box k full">
+      <h2><svg class="ic s"><use href="#i-shield"/></svg>Yasal Not</h2>
+      <ul>
+        <li>Blok Dünya Oyna bağımsız bir projedir. Sitede adı geçen oyunlar, markalar ve karakterler ilgili hak sahiplerine aittir; bu site onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır.</li>
+        <li><strong>Hello Neighbor</strong> modu, <a href="https://store.steampowered.com/app/521890/" target="_blank" rel="noopener noreferrer">tinyBuild'in Hello Neighbor oyunundan</a> esinlenen bir hayran yapımıdır. Orijinal oyunun tüm hakları tinyBuild ve Dynamic Pixels'e aittir.</li>
+        <li>Bir içerikle ilgili hak sahibi olarak talebin varsa site sahibine YouTube kanalı üzerinden ulaşabilirsin; talepler incelenir ve gerekirse içerik kaldırılır.</li>
+      </ul>
+    </article>
+
+    <article class="box g full">
+      <h2><svg class="ic"><use href="#i-lock"/></svg>Gizlilik</h2>
+      <ul>
+        <li>Oynamak için hesap açman gerekmez.</li>
+        <li>Tema tercihin gibi ayarlar yalnızca kendi tarayıcında saklanır.</li>
+        <li>Online modda yazdığın oyuncu adı aynı odadaki oyunculara gösterilir; sunucuda kalıcı olarak saklanmaz.</li>
+        <li>Yazı tipleri Google Fonts'tan yüklendiği için sayfayı açtığında Google'ın sunucularına istek gider. Site barındırma sağlayıcısı da teknik kayıtları (ör. IP adresi) tutabilir.</li>
+      </ul>
+    </article>
+
+  </section>
+</main>
+
+<footer>
+  <div class="foot">
+    <div class="credit">
+      <div>&copy; 2026 Blok Dünya Oyna</div>
+      <div>Owner: <a href="https://youtube.com/@osmanburda" target="_blank" rel="noopener noreferrer">OsmanBurda</a></div>
+      <div><a href="index.html">Ana sayfa</a></div>
+    </div>
+    <a class="gh" href="https://github.com/HereHacksYT/Blok-Dunya-Oyna/tree/main" target="_blank" rel="noopener noreferrer" title="GitHub Deposunu İncele" aria-label="GitHub Deposunu İncele">
+      <svg class="ic"><use href="#i-gh"/></svg>
+    </a>
+  </div>
+</footer>
+
+<script>
+const root = document.documentElement;
+document.getElementById('theme-toggle').addEventListener('click', () => {
+  const t = root.dataset.theme === 'dark' ? 'light' : 'dark';
+  root.dataset.theme = t;
+  try { localStorage.setItem('theme', t); } catch (e) {}
+  document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#121B3D' : '#8FD0F7';
+});
+</script>
+</body>
+</html>
