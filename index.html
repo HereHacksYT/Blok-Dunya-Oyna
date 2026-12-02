@@ -7,12 +7,13 @@
 <meta name="description" content="Blok Dünya, Online Modu, Okul Macerası, Bedrock Kutu ve Hello Neighbor oyunlarını tarayıcınızdan anında oynayın.">
 
 <!-- SİTE LOGOSU (FAVICON) -->
-<link rel="icon" type="image/png" href="App.PNG">
-<link rel="apple-touch-icon" href="App.PNG">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 
 <!-- PWA / TAM EKRAN UYGULAMA AYARLARI -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#8FD0F7">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -26,6 +27,7 @@
 <style>
 /* Palet: çimen, gökyüzü, toprak, taş, kızıl, güneş. Neon yok, düz renk + kalın kenar */
 :root{
+  color-scheme:light;
   --f:'Rubik','Trebuchet MS',system-ui,sans-serif;
   --grass-l:#8BD450;--grass:#5DAE3F;--grass-d:#4A7C59;
   --blue:#4BA3E3;--blue-d:#2E86C1;
@@ -36,10 +38,10 @@
   --ink:#1B1F2A;--text:#1B1F2A;--muted:#33405A;--err:#B8391A;--focus:#1B1F2A;
   --speck:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' fill='%23000' fill-opacity='.18'%3E%3Cpath d='M8 10h8v8H8zM40 4h8v8h-8zM28 36h8v8h-8zM52 48h8v8h-8zM4 50h8v8H4z'/%3E%3C/svg%3E");
 }
-[data-theme=dark]{--sky:#121B3D;--cloud:#2A3875;--paper:#1F2B5C;--field:#121B3D;--ink:#070B1E;--text:#F4F7FF;--muted:#B4C0EA;--err:#FF8A6B;--focus:#FFD23F;--dirt:#5E3A1E}
+[data-theme=dark]{color-scheme:dark;--sky:#121B3D;--cloud:#2A3875;--paper:#1F2B5C;--field:#121B3D;--ink:#070B1E;--text:#F4F7FF;--muted:#B4C0EA;--err:#FF8A6B;--focus:#FFD23F;--dirt:#5E3A1E}
 
-*{box-sizing:border-box;margin:0}
-html{-webkit-text-size-adjust:100%}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--sky);color:var(--text);font:500 1rem/1.5 var(--f);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:4px solid var(--focus);outline-offset:3px}
 .ic{width:20px;height:20px;fill:currentColor;flex:none}
@@ -53,10 +55,10 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;backg
 
 /* Butonlar */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:8px 18px;background:var(--accent);color:#1B1F2A;border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px;font:700 1rem/1.1 var(--f);text-decoration:none;cursor:pointer}
-.btn:hover,.card:hover .btn{background:var(--accent-hi)}
+@media(hover:hover){.btn:hover,.card:hover .btn{background:var(--accent-hi)}}
 .btn:active{transform:translateY(3px)}
 .btn.alt{background:var(--paper);color:var(--text)}
-.btn.alt:hover{background:var(--field)}
+@media(hover:hover){.btn.alt:hover{background:var(--field)}}
 .btn:disabled{opacity:.6;cursor:wait}
 
 /* Gökyüzü / başlık */
@@ -80,7 +82,7 @@ main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:0 max(20px,env(saf
 .g{--c:var(--grass);--cd:var(--grass-d)}.b{--c:var(--blue);--cd:var(--blue-d)}
 .k{--c:var(--stone);--cd:var(--bedrock)}.r{--c:var(--red);--cd:var(--red-d)}.o{--c:var(--sun);--cd:var(--sun-d)}
 .card{display:flex;flex-direction:column;background:var(--paper);color:var(--text);text-decoration:none;border:4px solid var(--ink);border-bottom:10px solid var(--cd);border-radius:10px;overflow:hidden;transition:transform .1s steps(2)}
-.card:hover{transform:translateY(-4px)}.card:active{transform:translateY(2px)}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}.card:active{transform:translateY(2px)}
 .thumb{position:relative;flex:1 0 auto;aspect-ratio:16/9;background:var(--c) var(--speck);border-bottom:4px solid var(--ink)}
 .wide .thumb{aspect-ratio:21/9}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
@@ -98,7 +100,7 @@ footer::before{content:"";display:block;height:24px;background:linear-gradient(v
 footer::after{content:"";display:block;height:calc(24px + env(safe-area-inset-bottom));background:var(--stone) var(--speck)}
 .foot{max-width:1100px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right)) 28px max(20px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
 .credit a{color:inherit;font-weight:700;text-underline-offset:3px}
-.credit a:hover{color:var(--accent)}
+@media(hover:hover){.credit a:hover{color:var(--accent)}}
 .gh{margin-left:auto;display:grid;place-items:center;width:52px;height:52px;background:var(--paper);color:var(--text);border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px}
 .gh .ic{width:26px;height:26px}
 
@@ -140,7 +142,7 @@ input::placeholder{color:var(--muted);opacity:.8}
       <svg class="ic s i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3 7 7 0 0021 12.8z"/></svg>
     </button>
     <div class="brand">
-      <img class="logo" src="App.PNG" alt="Blok Dünya Logo">
+      <img class="logo" src="icon-192.png" width="88" height="88" alt="Blok Dünya Logo">
       <div>
         <h1>Blok Dünya Oyna</h1>
         <p>Kendi dünyanı inşa et, keşfet ve maceraya atıl. Oynamak istediğin modu seç.</p>
@@ -210,6 +212,7 @@ input::placeholder{color:var(--muted);opacity:.8}
     <div class="credit">
       <div>&copy; 2026 Blok Dünya Oyna. Tüm hakları saklıdır.</div>
       <div>Owner: <a href="https://youtube.com/@osmanburda" target="_blank" rel="noopener noreferrer">OsmanBurda</a></div>
+      <div><a href="hakkında.html">Hakkında</a></div>
     </div>
     <a class="gh" href="https://github.com/HereHacksYT/Blok-Dunya-Oyna/tree/main" target="_blank" rel="noopener noreferrer" title="GitHub Deposunu İncele" aria-label="GitHub Deposunu İncele">
       <svg class="ic" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
@@ -238,7 +241,8 @@ const root = document.documentElement, splash = $('#splash'), vid = $('#splash-v
 /* Tema: seçim hatırlanır */
 let theme;
 try { theme = localStorage.getItem('theme'); } catch (e) {}
-theme = theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+const VARSAYILAN_TEMA = 'auto'; // ilk açılışta: 'auto' = telefonun açık/koyu ayarına uy · 'light' = hep açık · 'dark' = hep koyu
+theme = theme || (VARSAYILAN_TEMA === 'auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : VARSAYILAN_TEMA);
 function applyTheme(t) {
   theme = t; root.dataset.theme = t;
   try { localStorage.setItem('theme', t); } catch (e) {}
@@ -259,6 +263,9 @@ vid.addEventListener('ended', closeSplash);
 vid.addEventListener('error', () => setTimeout(closeSplash, 1000));
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) closeSplash();
 else { vid.src = theme === 'dark' ? 'darkopening.mp4' : 'whiteopening.mp4'; vid.play()?.catch(() => {}); }
+
+/* Dokunmatik ekranlarda otomatik odaklanan "Atla" düğmesinin odak halkasını gizle */
+addEventListener('load', () => { const sk = $('#skip'); if (matchMedia('(hover:none)').matches && document.activeElement === sk) sk.blur(); });
 
 /* Pencereler */
 document.querySelectorAll('dialog').forEach(d => d.addEventListener('click', e => {
