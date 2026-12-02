@@ -47,7 +47,8 @@
 
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--sky);color:var(--text);font:500 1rem/1.5 var(--f);-webkit-font-smoothing:antialiased}
+/* Gökyüzü gövdenin rengi: kırılan blokların arkasında görünen şey bu */
+body{position:relative;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--sky);color:var(--text);font:500 1rem/1.5 var(--f);-webkit-font-smoothing:antialiased}
 :focus-visible{outline:4px solid var(--focus);outline-offset:3px}
 .ic{width:20px;height:20px;fill:currentColor;flex:none}
 .ic.s{fill:none;stroke:currentColor;stroke-width:2.5;stroke-linecap:square}
@@ -99,14 +100,14 @@ main{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:0 max(20px,env(saf
 .go .card{animation:drop .45s steps(5) backwards;animation-delay:calc(var(--i)*80ms)}
 @keyframes drop{from{opacity:0;transform:translateY(-28px)}}
 
-/* Alt bölüm: çimen, toprak, bedrock katmanları */
-footer{margin-top:56px;background:var(--dirt) var(--speck);color:#FFF6E0;font-size:.9rem}
-footer::before{content:"";display:block;height:24px;background:linear-gradient(var(--grass-l) 50%,var(--grass) 50%)}
-footer::after{content:"";display:block;height:calc(24px + env(safe-area-inset-bottom));background:var(--stone) var(--speck)}
-.foot{max-width:1100px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right)) 28px max(20px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+/* Alt bölüm: katmanları arka plandaki blok dünyası çiziyor (çimen, toprak, taş, bedrock) */
+footer{position:relative;margin-top:56px;color:#FFF6E0;font-size:.9rem}
+.foot{max-width:1100px;margin:0 auto;padding:28px max(20px,env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.credit{display:flex;flex-direction:column;gap:2px;padding:12px 0}
 .credit a{color:inherit;font-weight:700;text-underline-offset:3px}
 @media(hover:hover){.credit a:hover{color:var(--accent)}}
-.gh{margin-left:auto;display:grid;place-items:center;width:52px;height:52px;background:var(--paper);color:var(--text);border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px}
+.brand p.hint{margin-top:8px;max-width:42ch;color:var(--text);font-size:1rem;font-weight:700}
+.gh{margin-left:auto;display:grid;place-items:center;width:52px;height:52px;background:var(--paper);color:var(--text);border:3px solid var(--ink);border-bottom-width:6px;border-radius:8px;text-shadow:none}
 .gh .ic{width:26px;height:26px}
 
 /* Pencereler */
@@ -139,6 +140,28 @@ input::placeholder{color:var(--muted);opacity:.8}
 .links{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
 @media(max-width:900px){.about{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.about{grid-template-columns:1fr}.span2,.full{grid-column:auto}}
+
+/* Blok dünyası arka planı: yukarıda gökyüzü, başlığın altından itibaren çimen → toprak → taş → derin taş → bedrock */
+#world,#fx{position:absolute;left:0;top:0;z-index:0;display:block}
+#world{cursor:crosshair}
+#fx{pointer-events:none}
+header.sky,main,footer{z-index:1}
+/* Boşluklardaki ve yazıların üzerindeki tıklamalar arkadaki bloklara ulaşsın; yalnızca düğmeler ve bağlantılar kendi tıklamasını korusun */
+header.sky,main,footer,.wrap,.foot,.about,.credit,.links,.box,.brand,.brand>div{pointer-events:none}
+.btn,.theme,a,button,.gh{pointer-events:auto}
+main{padding-top:56px}
+
+/* Başlık gökyüzünün üstünde durur: temaya göre koyu ya da açık yazı rengi */
+.cloud{display:block}
+
+/* Blokların üstündeki yazılar: arka plan yok, okunabilirlik için koyu kontur */
+:root{--stroke:0 2px 0 #1B1F2A,0 -2px 0 #1B1F2A,2px 0 0 #1B1F2A,-2px 0 0 #1B1F2A,2px 2px 0 #1B1F2A,-2px -2px 0 #1B1F2A,2px -2px 0 #1B1F2A,-2px 2px 0 #1B1F2A,0 0 8px rgba(0,0,0,.6)}
+.box,.credit{background:none;border:0;border-radius:0;box-shadow:none;color:#FFF6E0;text-shadow:var(--stroke)}
+.box p,.box li{color:#FFF6E0}
+.box strong{color:#fff}
+.box a:not(.btn){color:var(--accent)}
+.box h2 .ic{filter:drop-shadow(0 2px 0 #1B1F2A) drop-shadow(0 0 2px #1B1F2A)}
+.btn,.theme,.gh{text-shadow:none}
 </style>
 </head>
 <body>
@@ -154,6 +177,10 @@ input::placeholder{color:var(--muted);opacity:.8}
   <symbol id="i-gh" viewBox="0 0 16 16"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
 </svg>
 
+<!-- Arka plandaki blok dünyası (tıklanabilir) ve kırılma parçacıkları -->
+<canvas id="world" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
 <header class="sky">
   <i class="cloud c1"></i><i class="cloud c2"></i>
   <div class="wrap">
@@ -166,6 +193,7 @@ input::placeholder{color:var(--muted);opacity:.8}
       <div>
         <h1>Hakkında</h1>
         <p>Blok Dünya Oyna'yı yakından tanı.</p>
+        <p class="hint">Arka plandaki bloklara tıklayıp kırabilir, boşluğa tekrar tıklayıp yeniden kurabilirsin.</p>
       </div>
     </div>
     <a class="btn back" href="index.html"><svg class="ic"><use href="#i-back"/></svg>Oyunlara Dön</a>
@@ -226,9 +254,10 @@ input::placeholder{color:var(--muted);opacity:.8}
   <div class="foot">
     <div class="credit">
       <div>&copy; 2026 Blok Dünya Oyna</div>
-      <div>Owner: <a href="https://youtube.com/@osmanburda" target="_blank" rel="noopener noreferrer">OsmanBurda</a></div>
+      <div>Sahibi: <a href="https://youtube.com/@osmanburda" target="_blank" rel="noopener noreferrer">OsmanBurda</a></div>
       <div><a href="index.html">Ana sayfa</a></div>
     </div>
+    <button id="reset" class="btn alt" type="button">Dünyayı onar</button>
     <a class="gh" href="https://github.com/HereHacksYT/Blok-Dunya-Oyna/tree/main" target="_blank" rel="noopener noreferrer" title="GitHub Deposunu İncele" aria-label="GitHub Deposunu İncele">
       <svg class="ic"><use href="#i-gh"/></svg>
     </a>
@@ -242,7 +271,190 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
   root.dataset.theme = t;
   try { localStorage.setItem('theme', t); } catch (e) {}
   document.querySelector('meta[name=theme-color]').content = t === 'dark' ? '#121B3D' : '#8FD0F7';
+  if (window.worldRedraw) window.worldRedraw();
 });
+</script>
+
+<script>
+/* Blok dünyası: başlığın altından sayfa sonuna kadar katmanlı bloklar.
+   Çimen → toprak → taş → derin taş → bedrock. Bir bloğa tıkla, kırılsın ve arkasından gökyüzü görünsün.
+   Başlığın olduğu bölüm gökyüzüdür, bloklar onun altından başlar.
+   Bedrock kırılmaz. "Dünyayı onar" hepsini geri koyar. */
+(function () {
+  var cv = document.getElementById('world'), fx = document.getElementById('fx');
+  var ctx = cv.getContext('2d'), fctx = fx.getContext('2d');
+  var header = document.querySelector('header.sky');
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  var B = 40, U = 5, surfaceY = 0, W = 0, H = 0, cols = 0, rows = 0, dpr = 1;
+  var broken = new Set();
+
+  var COL = { dirt: '#9A5F2E', stone: '#5A5878', deep: '#3A3858', bedrock: '#1C1B2E', grass: '#5DAE3F', grassTop: '#8BD450' };
+  var ORE = { coal: '#14141D', iron: '#D8AF93', gold: '#F5C542', diamond: '#5DE6E6' };
+
+  /* Aynı hücre her zaman aynı görünsün diye sabit (deterministik) rastgele sayı */
+  function h(a, b, c) {
+    var x = Math.imul(a, 374761393) ^ Math.imul(b, 668265263) ^ Math.imul((c || 0) + 1, 2246822519);
+    x = Math.imul(x ^ (x >>> 13), 1274126177);
+    x ^= x >>> 16;
+    return (x >>> 0) / 4294967296;
+  }
+
+  function typeAt(c, r) {
+    if (r === 0) return { base: 'grass' };
+    var dirtEnd = Math.max(3, Math.round(rows * 0.28));
+    var stoneEnd = Math.max(dirtEnd + 3, Math.round(rows * 0.70));
+    var bed = rows - 2;
+    var rnd = h(c, r, 7), base;
+    if (r >= bed) base = 'bedrock';
+    else if (r === bed - 1) base = rnd < 0.5 ? 'bedrock' : 'deep';
+    else if (r < dirtEnd - 1) base = 'dirt';
+    else if (r <= dirtEnd + 1) base = rnd < (r - (dirtEnd - 2)) / 4 ? 'stone' : 'dirt';
+    else if (r < stoneEnd - 1) base = 'stone';
+    else if (r <= stoneEnd + 1) base = rnd < (r - (stoneEnd - 2)) / 4 ? 'deep' : 'stone';
+    else base = 'deep';
+
+    var ore = null;
+    if (base === 'stone' || base === 'deep') {
+      var o = h(c, r, 13), d = r / rows;
+      if (o < 0.045) ore = 'coal';
+      else if (o < 0.07 && d > 0.30) ore = 'iron';
+      else if (o < 0.082 && d > 0.45) ore = 'gold';
+      else if (o < 0.09 && d > 0.62) ore = 'diamond';
+    }
+    return { base: base, ore: ore };
+  }
+
+  function isDark() { return root.dataset.theme === 'dark'; }
+
+  function drawCell(c, r) {
+    var t = typeAt(c, r), x = c * B, y = surfaceY + r * B, px, py, v;
+    ctx.fillStyle = t.base === 'grass' ? COL.dirt : COL[t.base];
+    ctx.fillRect(x, y, B, B);
+
+    for (py = 0; py < 8; py++) for (px = 0; px < 8; px++) {
+      v = h(c * 8 + px, r * 8 + py, 3);
+      if (v < 0.28) ctx.fillStyle = 'rgba(0,0,0,.13)';
+      else if (v > 0.86) ctx.fillStyle = 'rgba(255,255,255,.09)';
+      else continue;
+      ctx.fillRect(x + px * U, y + py * U, U, U);
+    }
+
+    if (t.base === 'grass') {
+      ctx.fillStyle = COL.grass;
+      ctx.fillRect(x, y, B, U * 3);
+      for (px = 0; px < 8; px++) if (h(c * 8 + px, r, 5) > 0.5) ctx.fillRect(x + px * U, y + U * 3, U, U);
+      ctx.fillStyle = COL.grassTop;
+      ctx.fillRect(x, y, B, U);
+    }
+
+    if (t.ore) {
+      ctx.fillStyle = ORE[t.ore];
+      for (var i = 0; i < 5; i++) {
+        var ox = Math.floor(h(c, r, 20 + i) * 6) + 1, oy = Math.floor(h(c, r, 40 + i) * 6) + 1;
+        ctx.fillRect(x + ox * U, y + oy * U, U * 2, U * 2 - (i % 2) * U);
+      }
+    }
+
+    ctx.strokeStyle = 'rgba(0,0,0,.2)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, B - 1, B - 1);
+
+    if (isDark()) { ctx.fillStyle = 'rgba(7,11,30,.38)'; ctx.fillRect(x, y, B, B); }
+  }
+
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    for (var r = 0; r < rows; r++) for (var c = 0; c < cols; c++) {
+      if (broken.has(c + ',' + r) && typeAt(c, r).base !== 'bedrock') continue;
+      drawCell(c, r);
+    }
+  }
+
+  function layout() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    B = window.innerWidth < 600 ? 32 : 40;
+    U = B / 8;
+    W = document.documentElement.clientWidth;
+    /* Bloklar başlık bölümünün (gökyüzü) hemen altından başlar */
+    surfaceY = Math.round(header.getBoundingClientRect().bottom + window.scrollY);
+    H = Math.ceil(document.body.getBoundingClientRect().height);
+    cols = Math.ceil(W / B);
+    rows = Math.max(6, Math.ceil((H - surfaceY) / B));
+    [cv, fx].forEach(function (el) {
+      el.width = Math.round(W * dpr);
+      el.height = Math.round(H * dpr);
+      el.style.width = W + 'px';
+      el.style.height = H + 'px';
+    });
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    render();
+  }
+
+  /* Kırılma parçacıkları */
+  var parts = [], running = false;
+  function burst(x, y, color) {
+    if (reduce) return;
+    for (var i = 0; i < 12; i++) {
+      parts.push({
+        x: x + Math.random() * B, y: y + Math.random() * B,
+        vx: (Math.random() - 0.5) * 5, vy: -Math.random() * 5 - 1,
+        s: 4 + Math.random() * 4, life: 38 + Math.random() * 14, color: color
+      });
+    }
+    if (!running) { running = true; requestAnimationFrame(tick); }
+  }
+  function tick() {
+    fctx.clearRect(0, 0, W, H);
+    parts = parts.filter(function (p) { return p.life > 0 && p.y < H + 20; });
+    parts.forEach(function (p) {
+      p.vy += 0.45; p.x += p.vx; p.y += p.vy; p.life--;
+      fctx.globalAlpha = Math.min(1, p.life / 14);
+      fctx.fillStyle = p.color;
+      fctx.fillRect(p.x, p.y, p.s, p.s);
+    });
+    fctx.globalAlpha = 1;
+    if (parts.length) requestAnimationFrame(tick);
+    else { running = false; fctx.clearRect(0, 0, W, H); }
+  }
+
+  cv.addEventListener('click', function (e) {
+    var rect = cv.getBoundingClientRect();
+    var c = Math.floor((e.clientX - rect.left) / B);
+    var r = Math.floor((e.clientY - rect.top - surfaceY) / B);
+    if (r < 0 || c < 0 || c >= cols || r >= rows) return;
+    var key = c + ',' + r;
+    if (broken.has(key)) { /* boş yere tıkla: blok yeniden kurulur */
+      broken.delete(key);
+      drawCell(c, r);
+      return;
+    }
+    var t = typeAt(c, r);
+    if (t.base === 'bedrock') return; /* bedrock kırılmaz */
+    broken.add(key);
+    ctx.clearRect(c * B, surfaceY + r * B, B, B); /* altında gökyüzü kalır */
+    burst(c * B, surfaceY + r * B, t.ore ? ORE[t.ore] : (t.base === 'grass' ? COL.grass : COL[t.base]));
+  });
+
+  document.getElementById('reset').addEventListener('click', function () {
+    broken.clear();
+    render();
+  });
+
+  window.worldRedraw = render;
+
+  var pending = false;
+  function schedule() {
+    if (pending) return;
+    pending = true;
+    requestAnimationFrame(function () { pending = false; layout(); });
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(schedule).observe(document.body);
+  window.addEventListener('resize', schedule);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  layout();
+})();
 </script>
 </body>
 </html>
