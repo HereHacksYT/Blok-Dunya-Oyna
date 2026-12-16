@@ -301,4 +301,55 @@ const srv = http.createServer((req, res) => {
   const glb = path.basename(rel);
   if (rel === '/models/' + glb && Object.hasOwn(GLB_NAMES, glb)) {
     return glbLoad(glb, GLB_BASE + GLB_NAMES[glb]).then(buf => {
-      res.writeHead(200, { 'Content-
+      res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=3600', ...CORS });
+      res.end(req.method === 'HEAD' ? undefined : buf);
+    }).catch(e => { console.log('GLB hatası:', glb, e.message); text(res, 502, "Model GitHub'dan alınamadı"); });
+  }
+
+  // 8. Proje kök dizinindeki statik dosyalar ve Hello Neighbor modelleri
+  const rootFile = path.join(__dirname, rel === '/' ? 'index.html' : rel);
+  if (rootFile !== __dirname && !rootFile.startsWith(__dirname + path.sep)) return text(res, 403, '403');
+
+  if (HN_GLB_NAMES.has(glb) && (rel === '/' + glb || rel === '/models/' + glb) && !fs.existsSync(rootFile)) {
+    return glbLoad(glb, HN_GLB_BASE + glb).then(buf => {
+      res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=86400', ...CORS });
+      res.end(req.method === 'HEAD' ? undefined : buf);
+    }).catch(e => { console.log('GLB hatası:', glb, e.message); text(res, 502, "Model GitHub'dan alınamadı"); });
+  }
+
+  sendFile(req, res, rootFile);
+});
+
+// WebSocket yükseltme: /live -> Retropolis canlı sohbet, diğerleri -> Blok Dünya Online
+srv.on('upgrade', (req, socket, head) => {
+  let pathname = '/';
+  try { pathname = new URL(req.url, 'http://localhost').pathname; } catch { return socket.destroy(); }
+  if (pathname === '/live') {
+    liveWss.handleUpgrade(req, socket, head, ws => liveWss.emit('connection', ws, req));
+  } else {
+    wss.handleUpgrade(req, socket, head, ws => wss.emit('connection', ws, req));
+  }
+});
+
+setInterval(() => {
+  wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); });
+  liveWss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); });
+  liveSseClients.forEach(c => c.write(': ping\n\n'));
+}, 15000);
+
+process.on('unhandledRejection', e => console.log('Beklenmeyen hata:', (e && e.message) || e));
+process.on('SIGTERM', () => {
+  console.log('Kapanıyor...');
+  srv.close();
+  wss.clients.forEach(w => w.close());
+  liveWss.clients.forEach(w => w.close());
+  sseClients.forEach(c => c.end());
+  liveSseClients.forEach(c => c.end());
+  setTimeout(() => process.exit(0), 2000).unref();
+});
+
+srv.listen(PORT, () => {
+  console.log('Sunucu Hazır → Port: ' + PORT);
+  const lan = Object.values(os.networkInterfaces()).flat().filter(i => i && (i.family === 'IPv4' || i.family === 4) && !i.internal).map(i => `http://${i.address}:${PORT}`);
+  if (lan.length) console.log('Tablet/telefon için: ' + lan.join('  '));
+});
