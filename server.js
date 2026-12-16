@@ -1,39 +1,55 @@
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
-const MAX = 4; 
-const AB = 'ABCDEFGHJKMNPRSTUVWXYZ23456789'; 
+const MAX = 4;
+const AB = 'ABCDEFGHJKMNPRSTUVWXYZ23456789';
+const PUBLIC = path.join(__dirname, 'public');
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, HEAD, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type' };
 
 // --- YOUTUBE AYARLARI (Render'dan Çekilir) ---
 const KEY = process.env.YT_KEY;       // API Anahtarın
 const VIDEO = process.env.YT_VIDEO;   // Canlı Yayın ID'n
 const GAME_PASS = process.env.GAME_PASS || 'bedrock2026'; // Oyunun Şifresi
 
-// --- SSE İSTEMCİLERİ ---
+// --- İSTEMCİLER: /events (SSE) ve /live (WebSocket + SSE) ---
 const sseClients = new Set();
+const liveWss = new WebSocketServer({ noServer: true });
+const liveSseClients = new Set();
+let lastStatus = { type: 'status', ok: false, text: 'Sohbet kaynağı hazırlanıyor...', say: false };
+const sayOpen = () => process.env.SAY === 'on' || (process.env.SAY !== 'off' && !(KEY && VIDEO));
+
 function sseSend(data) {
   const payload = `data: ${JSON.stringify(data)}\n\n`;
   sseClients.forEach(c => c.write(payload));
+
+  let liveData = data;
+  if (data.type === 'status') {
+    liveData = lastStatus = { ...data, say: sayOpen() };
+  }
+  const liveJson = JSON.stringify(liveData);
+  liveSseClients.forEach(c => c.write(`data: ${liveJson}\n\n`));
+  liveWss.clients.forEach(w => w.readyState === 1 && w.send(liveJson));
 }
 
 // --- YOUTUBE API DÖNGÜSÜ ---
 const api = 'https://www.googleapis.com/youtube/v3/';
 const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-async function getJson(url) { 
-  const res = await fetch(url); 
-  const data = await res.json(); 
-  if (data.error) throw new Error(data.error.message); 
-  return data; 
+async function getJson(url) {
+  const res = await fetch(url, { signal: AbortSignal.timeout(15000) });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  return data;
 }
 
 async function chatLoop() {
   if (!KEY || !VIDEO) {
     console.log('YT_KEY / YT_VIDEO eksik. YouTube bağlantısı yapılmadı.');
+    startDemo();
     return;
   }
-  
+
   console.log('YouTube sohbetine bağlanılıyor...');
   try {
     const v = await getJson(`${api}videos?part=liveStreamingDetails&id=${VIDEO}&key=${KEY}`);
@@ -48,7 +64,7 @@ async function chatLoop() {
       try {
         const j = await getJson(`${api}liveChat/messages?liveChatId=${chatId}&part=snippet,authorDetails&key=${KEY}${token ? '&pageToken=' + token : ''}`);
         token = j.nextPageToken;
-        
+
         if (!first) {
           for (const m of j.items) {
             const t = m.snippet.displayMessage;
@@ -73,14 +89,62 @@ async function chatLoop() {
 // Sunucu başlarken YouTube döngüsünü başlat
 setTimeout(chatLoop, 2000);
 
+// --- SAHTE İZLEYİCİLER (YouTube yokken oyunu denemek için) ---
+const DEMO_USERS = ['Zeynep', 'mert_tv', 'Elif', 'kaan', 'Deniz', 'Ece', 'baran', 'Selin', 'Oğuz', 'Yusuf'];
+const DEMO_TEXTS = [
+  'griff', 'griff gelsin', 'pierce', 'pierce lütfen', 'colt', 'colt!', 'spike', 'spike atın şuna', 'edgar', 'edgar hadi',
+  'duvar', 'duvar!', 'alkış', 'korna', 'davul', 'şimşek', 'konfeti', 'toz',
+  'griff colt', 'selam', 'gg', 'çok zor bu 😂', 'kaçamıyor artık',
+];
+const pick = (list) => list[Math.random() * list.length | 0];
+
+function startDemo() {
+  if (process.env.DEMO_CHAT === 'off') {
+    console.log('Sahte izleyiciler kapalı. Mesajlar oyundaki kutudan ya da /say ile gelir.');
+    sseSend({ type: 'status', ok: true, text: 'YouTube yok. Mesajı oyundaki kutuya yaz.' });
+    return;
+  }
+  console.log('Deneme sohbeti açık: sahte izleyiciler yazıyor.');
+  sseSend({ type: 'status', ok: true, text: 'Deneme sohbeti: sahte izleyiciler yazıyor' });
+  const next = () => setTimeout(() => { sseSend({ user: pick(DEMO_USERS), text: pick(DEMO_TEXTS) }); next(); }, 3000 + Math.random() * 5000);
+  setTimeout(next, 5000);
+}
+
+// --- ELLE MESAJ: YouTube olmadan sohbet yazmak ---
+const lastSay = new Map();
+setInterval(() => { const old = Date.now() - 60000; lastSay.forEach((t, ip) => t < old && lastSay.delete(ip)); }, 60000).unref();
+
+function say(user, text, ip) {
+  if (!sayOpen()) return { code: 403, text: 'Elle mesaj kapalı (SAY=on ile açılır)' };
+  text = String(text || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  user = String(user || '').replace(/[^\p{L}\p{N} _.-]/gu, '').trim().slice(0, 24) || 'Oyuncu';
+  if (!text) return { code: 400, text: 'Mesaj boş' };
+  if (Date.now() - (lastSay.get(ip) || 0) < 700) return { code: 429, text: 'Çok hızlı yazıyorsun, biraz bekle' };
+  lastSay.set(ip, Date.now());
+  sseSend({ user, text });
+  return null;
+}
+
 // --- HELLO NEIGHBOR: 3D MODELLER (GitHub Releases -> aynı adres) ---
-const GLB_BASE = process.env.GLB_BASE || 'https://github.com/HereHacksYT/Blok-Dunya-Oyna/releases/download/Update4/';
-const GLB_NAMES = new Set(['house_hello_neighbor_act1.glb', 'hello_neighbor_mr._peterson_hn_release.glb']);
+const HN_GLB_BASE = process.env.HN_GLB_BASE || 'https://github.com/HereHacksYT/Blok-Dunya-Oyna/releases/download/Update4/';
+const HN_GLB_NAMES = new Set(['house_hello_neighbor_act1.glb', 'hello_neighbor_mr._peterson_hn_release.glb']);
+
+// --- RETROPOLIS 3D MODELLER (GitHub Releases -> aynı adres) ---
+const GLB_BASE = process.env.GLB_BASE || 'https://github.com/HereHacksYT/Blok-Dunya-Oyna/releases/download/Update5/';
+const GLB_NAMES = {
+  'retropolis_brawl_stars.glb': 'retropolis_brawl_stars.glb',
+  'griff.glb': 'griff_brawl_stars.glb',
+  'pierce.glb': 'pierce_brawl_stars_3d_model.glb',
+  'colt.glb': 'old_coltgunslinger_geo_brawl_stars.glb',
+  'spike.glb': 'spike_t-pose_brawl_stars.glb',
+  'edgar.glb': 'edgar.glb',
+};
+
 const glbCache = new Map(), glbBusy = new Map();
-function glbLoad(name) {
+function glbLoad(name, remoteUrl) {
   if (glbCache.has(name)) return Promise.resolve(glbCache.get(name));
   if (!glbBusy.has(name)) {
-    glbBusy.set(name, fetch(GLB_BASE + name, { redirect: 'follow' })
+    glbBusy.set(name, fetch(remoteUrl, { redirect: 'follow', signal: AbortSignal.timeout(120000) })
       .then(r => { if (!r.ok) throw new Error('GitHub ' + r.status); return r.arrayBuffer(); })
       .then(ab => {
         const b = Buffer.from(ab);
@@ -91,8 +155,11 @@ function glbLoad(name) {
   }
   return glbBusy.get(name);
 }
-// Sunucu açılınca modelleri önceden çek (ilk oyuncu beklemesin)
-setTimeout(() => GLB_NAMES.forEach(n => glbLoad(n).catch(e => console.log('GLB ön yükleme hatası:', n, e.message))), 3000);
+
+setTimeout(() => {
+  HN_GLB_NAMES.forEach(n => glbLoad(n, HN_GLB_BASE + n).catch(e => console.log('GLB ön yükleme hatası:', n, e.message)));
+  Object.keys(GLB_NAMES).forEach(n => !fs.existsSync(path.join(PUBLIC, 'models', n)) && glbLoad(n, GLB_BASE + GLB_NAMES[n]).catch(e => console.log('GLB ön yükleme hatası:', n, e.message)));
+}, 3000);
 
 // --- BLOK DÜNYA ONLINE (WebSocket) ---
 const wss = new WebSocketServer({ noServer: true }), rooms = new Map();
@@ -111,7 +178,7 @@ wss.on('connection', w => {
     let m; try { m = JSON.parse(d); } catch { return; }
     if (m.t === 'create' || m.t === 'join') {
       if (room) return; let r;
-      if (m.t === 'create') { r = { c: newCode(), host: 0, p: new Map(), go: false }; rooms.set(r.c, r); } 
+      if (m.t === 'create') { r = { c: newCode(), host: 0, p: new Map(), go: false }; rooms.set(r.c, r); }
       else { r = rooms.get(String(m.c || '').toUpperCase().trim()); if (!r) return send(w, { t: 'err', m: 'Böyle bir oda yok' }); if (r.go) return send(w, { t: 'err', m: 'Oyun zaten başladı' }); if (r.p.size >= MAX) return send(w, { t: 'err', m: 'Oda dolu' }); }
       const n = String(m.n || '').replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 12) || 'Oyuncu';
       me = { id: nid++, n, s: skin(m.s), w }; if (!r.host) r.host = me.id; r.p.set(me.id, me); room = r; send(w, { t: 'joined', id: me.id, c: r.c, l: list(r) }); all(r, { t: 'players', l: list(r) }, w); return;
@@ -124,13 +191,43 @@ wss.on('connection', w => {
   });
   w.on('close', leave); w.on('error', leave);
 });
-setInterval(() => wss.clients.forEach(w => { if (!w.alive) return w.terminate(); w.alive = false; w.ping(); }), 15000);
 
-// --- WEB SUNUCUSU (Statik Dosyalar ve Şifre Koruması) ---
+// --- RETROPOLIS CANLI SOHBET WEBSOCKET: /live ---
+liveWss.on('connection', (ws, req) => {
+  const ip = clientIp(req);
+  ws.alive = true; ws.on('pong', () => (ws.alive = true));
+  ws.send(JSON.stringify(lastStatus));
+  ws.on('message', d => {
+    let m; try { m = JSON.parse(d); } catch { return; }
+    if (m && m.type === 'say') { const err = say(m.user, m.text, ip); if (err) ws.send(JSON.stringify({ type: 'error', text: err.text })); }
+  });
+  ws.on('error', () => {});
+});
+
+// --- WEB SUNUCUSU (Statik Dosyalar, Şifre Koruması ve Canlı Akış) ---
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.mp4': 'video/mp4', '.txt': 'text/plain; charset=utf-8' };
+const text = (res, code, body) => { res.writeHead(code, { 'Content-Type': 'text/plain; charset=utf-8', ...CORS }); res.end(body); };
+const clientIp = (req) => String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || req.socket.remoteAddress;
+
+function sendFile(req, res, file) {
+  fs.stat(file, (err, st) => {
+    if (err || !st.isFile()) return text(res, 404, '404');
+    const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+    res.writeHead(200, { 'Content-Type': type, 'Content-Length': st.size, 'Cache-Control': type === 'model/gltf-binary' ? 'public, max-age=3600' : 'no-cache', ...CORS });
+    if (req.method === 'HEAD') return res.end();
+    fs.createReadStream(file).on('error', () => res.destroy()).pipe(res);
+  });
+}
+
 const srv = http.createServer((req, res) => {
-  const u = new URL(req.url, 'http://localhost');
+  let u;
+  try { u = new URL(req.url, 'http://localhost'); } catch { return text(res, 400, 'Hatalı adres'); }
+  if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
 
-  // 1. Bedrock Kutu Şifre Koruması (Sadece senin girebilmen için)
+  // 1. Sağlık kontrolü
+  if (u.pathname === '/saglik' || u.pathname === '/health') return text(res, 200, 'ok');
+
+  // 2. Bedrock Kutu Şifre Koruması
   if (u.pathname === '/bedrock-kutu.html') {
     const cookies = req.headers.cookie || '';
     if (!cookies.includes('auth=ok')) {
@@ -148,7 +245,7 @@ const srv = http.createServer((req, res) => {
     }
   }
 
-  // 2. Şifre Kontrol Rotası
+  // 3. Şifre Kontrol Rotası
   if (req.method === 'POST' && u.pathname === '/auth') {
     let body = '';
     req.on('data', chunk => body += chunk);
@@ -163,46 +260,45 @@ const srv = http.createServer((req, res) => {
     return;
   }
 
-  // 3. SSE (Sunucudan Oyuna Veri Akışı)
+  // 4. SSE (Sunucudan Oyuna Veri Akışı)
   if (u.pathname === '/events') {
     res.writeHead(200, { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });
     res.write(': ok\n\n'); sseClients.add(res); req.on('close', () => sseClients.delete(res)); return;
   }
 
-  // 4. Statik Dosyalar (HTML, JPG, MP4)
-  if (req.url.startsWith('/saglik')) return res.end('ok');
-  let reqUrl = req.url.split('?')[0];
-  let filePath = path.join(__dirname, reqUrl === '/' ? 'index.html' : reqUrl);
-  
-  // Güvenlik: proje klasörünün dışındaki dosyalar (../) okunamasın
-  if (filePath !== __dirname && !filePath.startsWith(__dirname + path.sep)) { res.writeHead(403); return res.end('403'); }
+  // 5. Retropolis /live (SSE ve durum özeti)
+  if (u.pathname === '/live') {
+    if (!String(req.headers.accept).includes('text/event-stream') && !u.searchParams.has('sse')) {
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', ...CORS });
+      return res.end(JSON.stringify({ ok: true, istemci: wss.clients.size + liveWss.clients.size + sseClients.size + liveSseClients.size, durum: lastStatus }));
+    }
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8', 'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no', ...CORS });
+    res.write(`retry: 3000\ndata: ${JSON.stringify(lastStatus)}\n\n`);
+    liveSseClients.add(res); req.on('close', () => liveSseClients.delete(res)); return;
+  }
 
-  // 4b. Hello Neighbor modelleri: depoda yoksa GitHub Releases'tan getirilir
-  const glbName = path.basename(reqUrl);
-  if (GLB_NAMES.has(glbName) && (reqUrl === '/' + glbName || reqUrl === '/models/' + glbName) && !fs.existsSync(filePath)) {
-    glbLoad(glbName).then(buf => {
-      res.writeHead(200, { 'Content-Type': 'model/gltf-binary', 'Content-Length': buf.length, 'Cache-Control': 'public, max-age=86400' });
-      res.end(req.method === 'HEAD' ? undefined : buf);
-    }).catch(e => { console.log('GLB hatası:', glbName, e.message); res.writeHead(502, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Model GitHub\'dan alınamadı'); });
+  // 6. Elle mesaj (/say)
+  if (u.pathname === '/say') {
+    const done = (m) => { const err = say(m.user, m.text, clientIp(req)); err ? text(res, err.code, err.text) : text(res, 200, 'Gönderildi'); };
+    if (req.method !== 'POST') return done({ user: u.searchParams.get('user'), text: u.searchParams.get('text') });
+    let body = '';
+    req.on('data', c => { body += c; if (body.length > 2048) req.destroy(); });
+    req.on('end', () => { try { done(JSON.parse(body)); } catch { text(res, 400, 'JSON bekleniyor: {"user":"Ali","text":"griff"}'); } });
     return;
   }
-  
-  const extname = String(path.extname(filePath)).toLowerCase();
-  const mimeTypes = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.mp4': 'video/mp4' };
-  const contentType = mimeTypes[extname] || 'application/octet-stream';
 
-  fs.readFile(filePath, (error, content) => {
-    if (error) {
-      if (error.code === 'ENOENT') { res.writeHead(404); res.end('404'); } else { res.writeHead(500); res.end('Hata'); }
-    } else {
-      res.writeHead(200, { 'Content-Type': contentType }); res.end(content, 'utf-8');
-    }
-  });
-});
+  if (req.method !== 'GET' && req.method !== 'HEAD') return text(res, 405, '405');
+  let rel;
+  try { rel = decodeURIComponent(u.pathname); } catch { return text(res, 400, 'Hatalı adres'); }
+  if (rel.includes('\0') || rel.split('/').some(p => p.startsWith('.'))) return text(res, 403, '403');
 
-// WebSocket'leri HTTP sunucusuna bağla
-srv.on('upgrade', (request, socket, head) => {
-  wss.handleUpgrade(request, socket, head, ws => { wss.emit('connection', ws, request); });
-});
+  // 7. /public altındaki dosyalar ve Retropolis modelleri
+  const publicFile = path.join(PUBLIC, rel === '/' ? 'index.html' : rel);
+  if (publicFile.startsWith(PUBLIC + path.sep) && fs.existsSync(publicFile)) {
+    return sendFile(req, res, publicFile);
+  }
 
-srv.listen(PORT, () => console.log('Sunucu Hazır → Port: ' + PORT));
+  const glb = path.basename(rel);
+  if (rel === '/models/' + glb && Object.hasOwn(GLB_NAMES, glb)) {
+    return glbLoad(glb, GLB_BASE + GLB_NAMES[glb]).then(buf => {
+      res.writeHead(200, { 'Content-
